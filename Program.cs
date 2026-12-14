@@ -1,3 +1,5 @@
+using Dantal.Data;
+
 namespace Dantal
 {
     public class Program
@@ -8,6 +10,7 @@ namespace Dantal
 
             // Add services to the container.
             builder.Services.AddRazorPages();
+            builder.Services.AddScoped<Database>();
 
             var app = builder.Build();
 
