@@ -1,0 +1,109 @@
+﻿@page
+@model Dantal.Pages.Teacher.AddQuestionModel
+
+@{
+    ViewData["Title"] = Model.QuestionId.HasValue
+    ? "редактирование вопроса"
+    : "добавление вопроса";
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form method="post">
+    <input type="hidden" asp-for="TestId" />
+    <input type="hidden" asp-for="QuestionId" />
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="QuestionText">текст вопроса</label>
+        <textarea asp-for="QuestionText"
+                  class="form-control" rows="3"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="QuestionType">тип вопроса</label>
+
+        <select asp-for="QuestionType" class="form-select">
+            <option value="single">одиночный выбор</option>
+            <option value="multiple">множественный выбор</option>
+            <option value="open">открытый ответ</option>
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Points">количество баллов</label>
+        <input asp-for="Points" type="number"
+               min="1" max="100" class="form-control" />
+    </div>
+
+    <div id="optionsBlock">
+        <h4>варианты ответа</h4>
+
+        <p>отметьте правильные варианты</p>
+
+        @for (int i = 0; i < Model.Options.Count; i++)
+        {
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <input asp-for="Options[i].OptionText"
+                       class="form-control"
+                       placeholder="вариант @(i + 1)" />
+
+                <div class="form-check">
+                    <input asp-for="Options[i].IsCorrect"
+                           class="form-check-input" />
+
+                    <label asp-for="Options[i].IsCorrect"
+                           class="form-check-label">
+                        верный
+                    </label>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div id="answerBlock" class="mb-3">
+        <label asp-for="CorrectAnswer">правильный ответ</label>
+        <input asp-for="CorrectAnswer" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        @(Model.QuestionId.HasValue ? "сохранить" : "добавить")
+    </button>
+
+    <a asp-page="/Teacher/Questions"
+       asp-route-id="@Model.TestId"
+       class="btn btn-secondary">
+        отмена
+    </a>
+</form>
+
+@section Scripts {
+    <script>
+        function changeType() {
+            let questionType = document.getElementById("QuestionType");
+            let optionsBlock = document.getElementById("optionsBlock");
+            let answerBlock = document.getElementById("answerBlock");
+
+            if (questionType instanceof HTMLSelectElement &&
+                optionsBlock && answerBlock) {
+
+                let type = questionType.value;
+
+                optionsBlock.style.display =
+                    type === "open" ? "none" : "block";
+
+                answerBlock.style.display =
+                    type === "open" ? "block" : "none";
+            }
+        }
+
+        let questionType = document.getElementById("QuestionType");
+
+        if (questionType) {
+            questionType.addEventListener("change", changeType);
+        }
+
+        changeType();
+    </script>
+}

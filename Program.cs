@@ -15,6 +15,8 @@ namespace Dantal
             builder.Services.AddRazorPages();
             builder.Services.AddScoped<Database>();
             builder.Services.AddScoped<UserRepository>();
+            builder.Services.AddScoped<TestRepository>();
+            builder.Services.AddScoped<QuestionRepository>();
             builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
             builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
                 .AddCookie(options =>

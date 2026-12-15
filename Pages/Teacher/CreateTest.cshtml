@@ -1,0 +1,30 @@
+﻿@page
+@model Dantal.Pages.Teacher.CreateTestModel
+
+@{
+    ViewData["Title"] = "создание теста";
+}
+
+<h2>создание теста</h2>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="Title">название теста</label>
+        <input asp-for="Title" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Description">описание</label>
+        <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="TimeLimit">ограничение времени (мин.)</label>
+        <input asp-for="TimeLimit" type="number" min="1" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">создать</button>
+    <a asp-page="/Teacher/Index" class="btn btn-secondary">отмена</a>
+</form>

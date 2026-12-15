@@ -9,4 +9,94 @@
 
 <p>добро пожаловать, @(User.Identity?.Name)</p>
 
-<p>здесь будут ваши тесты и статистика</p>
+<hr />
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>мои тесты</h3>
+
+    <a asp-page="/Teacher/CreateTest" class="btn btn-primary">
+        создать тест
+    </a>
+</div>
+
+@if (Model.Tests.Count == 0)
+{
+    <p class="text-muted">у вас пока нет созданных тестов</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>название</th>
+                <th>описание</th>
+                <th>время</th>
+                <th>дата создания</th>
+                <th>статус</th>
+                <th>действия</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var test in Model.Tests)
+            {
+                <tr>
+                    <td>@test.Title</td>
+                    <td>@test.Description</td>
+                    <td>@test.TimeLimit мин.</td>
+                    <td>@test.CreatedAt.ToString("dd.MM.yyyy")</td>
+                    <td>
+                        @if (test.IsPublished)
+                        {
+                            <span class="badge bg-success">опубликован</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">черновик</span>
+                        }
+                    </td>
+                    <td>
+                        <a asp-page="/Teacher/Questions"
+                           asp-route-id="@test.Id"
+                           class="btn btn-sm btn-outline-secondary">
+                            вопросы
+                        </a>
+                        @if (!test.IsPublished)
+                        {
+                            <a asp-page="/Teacher/EditTest"
+                               asp-route-id="@test.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                редактировать
+                            </a>
+
+                            <form method="post"
+                                  asp-page-handler="Delete"
+                                  class="d-inline"
+                                  onsubmit="return confirm('вы действительно хотите удалить тест?');">
+
+                                <input type="hidden" name="id" value="@test.Id" />
+
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    удалить
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

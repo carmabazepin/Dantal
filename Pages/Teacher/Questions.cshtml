@@ -1,0 +1,133 @@
+﻿@page
+@model Dantal.Pages.Teacher.QuestionsModel
+
+@{
+    ViewData["Title"] = "вопросы теста";
+}
+
+<h2>@Model.CurrentTest.Title</h2>
+
+<p>@Model.CurrentTest.Description</p>
+<p>ограничение времени: @Model.CurrentTest.TimeLimit мин.</p>
+
+<a asp-page="/Teacher/Index" class="btn btn-secondary">
+    назад
+</a>
+@if (!Model.CurrentTest.IsPublished)
+{
+    <form method="post"
+          asp-page-handler="Publish"
+          class="d-inline"
+          onsubmit="return confirm('после публикации изменить тест будет нельзя. продолжить?');">
+
+        <input type="hidden" name="id"
+               value="@Model.CurrentTest.Id" />
+
+        <button type="submit" class="btn btn-success"
+                disabled="@(Model.Questions.Count == 0)">
+            опубликовать тест
+        </button>
+    </form>
+}
+else
+{
+    <span class="badge bg-success">опубликован</span>
+}
+<hr />
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-success">
+        @TempData["Message"]
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        @TempData["Error"]
+    </div>
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>вопросы (@Model.Questions.Count)</h3>
+
+    @if (!Model.CurrentTest.IsPublished)
+    {
+        <a asp-page="/Teacher/AddQuestion"
+           asp-route-id="@Model.CurrentTest.Id"
+           class="btn btn-primary">
+            добавить вопрос
+        </a>
+    }
+</div>
+
+@if (Model.Questions.Count == 0)
+{
+    <p class="text-muted">в этом тесте пока нет вопросов</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>вопрос</th>
+                <th>тип</th>
+                <th>баллы</th>
+                <th>действия</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var question in Model.Questions)
+            {
+                <tr>
+                    <td>@question.QuestionText</td>
+                    <td>
+                        @switch (question.QuestionType)
+                        {
+                            case "single":
+                                <span>одиночный выбор</span>
+                                break;
+
+                            case "multiple":
+                                <span>множественный выбор</span>
+                                break;
+
+                            case "open":
+                                <span>открытый ответ</span>
+                                break;
+                        }
+                    </td>
+                    <td>@question.Points</td>
+                    <td>
+                        @if (!Model.CurrentTest.IsPublished)
+                        {
+                            <a asp-page="/Teacher/AddQuestion"
+                               asp-route-id="@Model.CurrentTest.Id"
+                               asp-route-questionId="@question.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                редактировать
+                            </a>
+                            <form method="post"
+                                  asp-page-handler="Delete"
+                                  class="d-inline"
+                                  onsubmit="return confirm('удалить этот вопрос?');">
+
+                                <input type="hidden" name="id"
+                                       value="@Model.CurrentTest.Id" />
+
+                                <input type="hidden" name="questionId"
+                                       value="@question.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+                                    удалить
+                                </button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
