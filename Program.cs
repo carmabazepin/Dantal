@@ -1,4 +1,7 @@
 using Dantal.Data;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
+using Dantal.Models;
 
 namespace Dantal
 {
@@ -11,6 +14,14 @@ namespace Dantal
             // Add services to the container.
             builder.Services.AddRazorPages();
             builder.Services.AddScoped<Database>();
+            builder.Services.AddScoped<UserRepository>();
+            builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+            {
+                options.LoginPath = "/Login";
+                options.AccessDeniedPath = "/AccessDenied";
+            });
 
             var app = builder.Build();
 
@@ -26,6 +37,7 @@ namespace Dantal
 
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

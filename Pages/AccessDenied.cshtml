@@ -1,0 +1,29 @@
+﻿@page
+@model Dantal.Pages.AccessDeniedModel
+
+@{
+    ViewData["Title"] = "доступ запрещён";
+}
+
+<h2>доступ запрещён</h2>
+
+<p>у вас недостаточно прав для просмотра этой страницы</p>
+
+@if (User.IsInRole("teacher"))
+{
+    <a asp-page="/Teacher/Index" class="btn btn-primary">
+        вернуться в кабинет
+    </a>
+}
+else if (User.IsInRole("student"))
+{
+    <a asp-page="/Student/Index" class="btn btn-primary">
+        вернуться в кабинет
+    </a>
+}
+else
+{
+    <a asp-page="/Login" class="btn btn-primary">
+        войти
+    </a>
+}

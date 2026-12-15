@@ -20,12 +20,30 @@
                 </button>
                 <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
                     <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-page="/Privacy">Privacy</a>
-                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Index">личный кабинет</a>
+                            </li>
+
+                            <li class="nav-item ms-auto">
+                                <span class="nav-link text-dark">@User.Identity.Name</span>
+                            </li>
+
+                            <li class="nav-item">
+                                <form method="post" asp-page="/Logout">
+                                    <button type="submit" class="btn btn-outline-danger">
+                                        выйти
+                                    </button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-page="/Login">войти</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
@@ -39,7 +57,7 @@
 
     <footer class="border-top footer text-muted">
         <div class="container">
-            &copy; 2026 - Dantal - <a asp-area="" asp-page="/Privacy">Privacy</a>
+            &copy; 2026 - Dantal
         </div>
     </footer>
 

@@ -1,0 +1,24 @@
+﻿@page
+@model Dantal.Pages.LoginModel
+
+@{
+    ViewData["Title"] = "вход";
+}
+
+<h2>вход в Dantal</h2>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label>логин</label>
+        <input asp-for="Login" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>пароль</label>
+        <input asp-for="Password" type="password" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">войти</button>
+</form>
