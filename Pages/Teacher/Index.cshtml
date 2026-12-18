@@ -74,6 +74,14 @@ else
                            class="btn btn-sm btn-outline-secondary">
                             вопросы
                         </a>
+                        @if (test.IsPublished)
+                        {
+                            <a asp-page="/Teacher/Results"
+                               asp-route-id="@test.Id"
+                               class="btn btn-sm btn-outline-success">
+                                статистика
+                            </a>
+                        }
                         @if (!test.IsPublished)
                         {
                             <a asp-page="/Teacher/EditTest"

@@ -1,0 +1,43 @@
+﻿@page
+@model Dantal.Pages.RegisterModel
+
+@{
+    ViewData["Title"] = "регистрация";
+}
+
+<h2>регистрация в Dantal</h2>
+
+<form method="post">
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="FullName">фио</label>
+        <input asp-for="FullName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Login">логин</label>
+        <input asp-for="Login" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Password">пароль</label>
+        <input asp-for="Password" type="password"
+               autocomplete="new-password" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="ConfirmPassword">повторите пароль</label>
+        <input asp-for="ConfirmPassword" type="password"
+               autocomplete="new-password" class="form-control" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        зарегистрироваться
+    </button>
+</form>
+
+<p class="mt-3">
+    уже есть аккаунт?
+    <a asp-page="/Login">войти</a>
+</p>

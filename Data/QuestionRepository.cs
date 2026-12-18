@@ -292,6 +292,69 @@ namespace Dantal.Data
                 }
             }
         }
+        public List<Question> GetForStudent(int attemptId, int studentId)
+        {
+            List<Question> questions = new List<Question>();
+
+            using (SqlConnection connection = db.GetConnection())
+            {
+                connection.Open();
+
+                string query = @"SELECT q.Id, q.TestId, q.QuestionText,
+            q.QuestionType, q.Points, o.Id, o.OptionText
+            FROM dbo.Attempts a
+            JOIN dbo.Tests t ON a.TestId = t.Id
+            JOIN dbo.Questions q ON t.Id = q.TestId
+            LEFT JOIN dbo.Options o ON q.Id = o.QuestionId
+            WHERE a.Id = @attemptId
+            AND a.StudentId = @studentId
+            AND a.FinishedAt IS NULL
+            AND t.IsPublished = 1
+            ORDER BY q.Id, o.Id";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.Add("@attemptId", SqlDbType.Int).Value = attemptId;
+                    command.Parameters.Add("@studentId", SqlDbType.Int).Value = studentId;
+
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            int questionId = reader.GetInt32(0);
+
+                            Question? question = questions.Find(q => q.Id == questionId);
+
+                            if (question == null)
+                            {
+                                question = new Question();
+
+                                question.Id = questionId;
+                                question.TestId = reader.GetInt32(1);
+                                question.QuestionText = reader.GetString(2);
+                                question.QuestionType = reader.GetString(3);
+                                question.Points = reader.GetInt32(4);
+
+                                questions.Add(question);
+                            }
+
+                            if (!reader.IsDBNull(5))
+                            {
+                                QuestionOption option = new QuestionOption();
+
+                                option.Id = reader.GetInt32(5);
+                                option.QuestionId = questionId;
+                                option.OptionText = reader.GetString(6);
+
+                                question.Options.Add(option);
+                            }
+                        }
+                    }
+                }
+            }
+
+            return questions;
+        }
 
     }
 }

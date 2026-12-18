@@ -1,0 +1,142 @@
+﻿@page
+@model Dantal.Pages.Teacher.ResultsModel
+
+@{
+    ViewData["Title"] = "статистика теста";
+
+    string[] labels = {
+        "0–20%",
+        "20–40%",
+        "40–60%",
+        "60–80%",
+        "80–100%"
+    };
+}
+
+<h2>статистика теста</h2>
+
+<h4>@Model.CurrentTest.Title</h4>
+
+<a asp-page="/Teacher/Index" class="btn btn-secondary">
+    назад
+</a>
+
+<hr />
+
+<form method="get" class="mb-4">
+    <input type="hidden" name="id" value="@Model.CurrentTest.Id" />
+
+    <label asp-for="StudentId">студент</label>
+
+    <select asp-for="StudentId"
+            asp-items="Model.Students"
+            class="form-select mb-2">
+
+        <option value="">все студенты</option>
+
+    </select>
+
+    <button type="submit" class="btn btn-primary">
+        показать
+    </button>
+</form>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-2">
+        <div class="card">
+            <div class="card-body">
+                <p>всего попыток</p>
+                <h3>@Model.Attempts.Count</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-2">
+        <div class="card">
+            <div class="card-body">
+                <p>студентов</p>
+                <h3>@Model.StudentCount</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-2">
+        <div class="card">
+            <div class="card-body">
+                <p>средний результат</p>
+                <h3>@Model.Average%</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-2">
+        <div class="card">
+            <div class="card-body">
+                <p>лучший результат</p>
+                <h3>@Model.BestResult%</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>распределение результатов</h4>
+
+@for (int i = 0; i < Model.Distribution.Length; i++)
+{
+    int width = Model.Attempts.Count == 0 ? 0 :
+        (int)Math.Round((double)Model.Distribution[i]
+            / Model.Attempts.Count * 100);
+
+    <div class="mb-3">
+        <p class="mb-1">
+            @labels[i] — попыток: @Model.Distribution[i]
+        </p>
+
+        <div class="progress">
+            <div class="progress-bar"
+                 style="width: @(width)%">
+            </div>
+        </div>
+    </div>
+}
+
+<hr />
+
+<h4>результаты студентов</h4>
+
+@if (Model.Attempts.Count == 0)
+{
+    <p class="text-muted">результатов пока нет</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>студент</th>
+                <th>дата прохождения</th>
+                <th>баллы</th>
+                <th>результат</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var attempt in Model.Attempts)
+            {
+                <tr>
+                    <td>@attempt.StudentName</td>
+
+                    <td>
+                        @(DateTime.SpecifyKind(
+                            attempt.FinishedAt.GetValueOrDefault(),
+                            DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
+                    </td>
+
+                    <td>@attempt.Score / @attempt.MaxScore</td>
+
+                    <td>@Math.Round(Model.GetPercentage(attempt), 1)%</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

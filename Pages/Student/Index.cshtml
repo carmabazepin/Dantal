@@ -9,4 +9,91 @@
 
 <p>добро пожаловать, @(User.Identity?.Name)</p>
 
-<p>здесь будут доступные тесты и результаты</p>
+<hr />
+
+<h3 class="mb-3">доступные тесты</h3>
+
+@if (Model.Tests.Count == 0)
+{
+    <p class="text-muted">пока нет доступных тестов</p>
+}
+else
+{
+    <div class="row">
+        @foreach (var test in Model.Tests)
+        {
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@test.Title</h5>
+
+                        <p class="card-text">@test.Description</p>
+
+                        <p>время прохождения: @test.TimeLimit мин.</p>
+
+                        <form method="post" asp-page-handler="Start">
+                            <input type="hidden" name="testId" value="@test.Id" />
+
+                            <button type="submit" class="btn btn-primary">
+                                начать тест
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<hr class="mt-4" />
+
+<h3 class="mb-3">история прохождения</h3>
+
+@if (Model.History.Count == 0)
+{
+    <p class="text-muted">вы пока не прошли ни одного теста</p>
+}
+else
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>название теста</th>
+                <th>дата прохождения</th>
+                <th>баллы</th>
+                <th>результат</th>
+                <th>действия</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var attempt in Model.History)
+            {
+                double percentage = Math.Round(
+                    (double)(attempt.Score ?? 0) / attempt.MaxScore * 100, 1);
+
+                <tr>
+                    <td>@attempt.TestTitle</td>
+
+                    <td>
+                        @(DateTime.SpecifyKind(
+                            attempt.FinishedAt.GetValueOrDefault(),
+                            DateTimeKind.Utc).ToLocalTime().ToString("dd.MM.yyyy HH:mm"))
+                    </td>
+
+                    <td>@attempt.Score / @attempt.MaxScore</td>
+
+                    <td>@percentage%</td>
+
+                    <td>
+                        <a asp-page="/Student/Result"
+                           asp-route-id="@attempt.Id"
+                           class="btn btn-sm btn-outline-primary">
+                            посмотреть
+                        </a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

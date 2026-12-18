@@ -1,0 +1,149 @@
+﻿@page
+@model Dantal.Pages.Student.TakeTestModel
+
+@{
+    ViewData["Title"] = "прохождение теста";
+    int number = 1;
+}
+
+<h2>@Model.CurrentAttempt.TestTitle</h2>
+
+<p>количество вопросов: @Model.Questions.Count</p>
+<p>максимальное количество баллов: @Model.CurrentAttempt.MaxScore</p>
+<div class="alert alert-light border">
+    оставшееся время:
+    <strong id="timer"
+            data-remaining="@Math.Max(0, (long)(Model.CurrentAttempt.DeadlineAt - DateTime.UtcNow).TotalMilliseconds)">
+        --:--
+    </strong>
+</div>
+
+<hr />
+
+<form method="post" id="testForm">
+    <input type="hidden" name="id" value="@Model.CurrentAttempt.Id" />
+
+    @foreach (var question in Model.Questions)
+    {
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5>@number. @question.QuestionText</h5>
+
+                <p class="text-muted">
+                    количество баллов: @question.Points
+                </p>
+
+                @switch (question.QuestionType)
+                {
+                    case "single":
+                        <p>выберите один вариант ответа</p>
+
+                        @foreach (var option in question.Options)
+                        {
+                            <div class="form-check mb-2">
+                                <label class="form-check-label">
+                                    <input type="radio"
+                                           class="form-check-input"
+                                           name="SelectedOptions[@(question.Id)]"
+                                           value="@option.Id" />
+
+                                    @option.OptionText
+                                </label>
+                            </div>
+                        }
+
+                        break;
+
+                    case "multiple":
+                        <p>выберите несколько вариантов ответа</p>
+
+                        @foreach (var option in question.Options)
+                        {
+                            <div class="form-check mb-2">
+                                <label class="form-check-label">
+                                    <input type="checkbox"
+                                           class="form-check-input"
+                                           name="SelectedOptions[@(question.Id)]"
+                                           value="@option.Id" />
+
+                                    @option.OptionText
+                                </label>
+                            </div>
+                        }
+
+                        break;
+
+                    case "open":
+                        <p>введите ответ</p>
+
+                        <input type="text"
+                               name="AnswerTexts[@(question.Id)]"
+                               class="form-control"
+                               maxlength="500"
+                               placeholder="ваш ответ" />
+
+                        break;
+                }
+            </div>
+        </div>
+
+        number++;
+    }
+
+    <button type="submit" class="btn btn-success"
+            onclick="return confirm('завершить прохождение теста?');">
+        завершить тест
+    </button>
+</form>
+
+@section Scripts {
+    <script>
+        const timer = document.getElementById("timer");
+        const form = document.getElementById("testForm");
+
+        if (timer instanceof HTMLElement &&
+            form instanceof HTMLFormElement) {
+
+            const remaining = Number(timer.dataset.remaining);
+            const started = performance.now();
+
+            let submitted = false;
+
+            function updateTimer() {
+                if (!(timer instanceof HTMLElement) ||
+                    !(form instanceof HTMLFormElement)) {
+                    return;
+                }
+
+                let seconds = Math.max(0,
+                    Math.ceil((remaining -
+                        (performance.now() - started)) / 1000));
+
+                let minutes = Math.floor(seconds / 60);
+                let rest = seconds % 60;
+
+                timer.textContent =
+                    String(minutes).padStart(2, "0") + ":" +
+                    String(rest).padStart(2, "0");
+
+                if (seconds < 60) {
+                    timer.classList.add("text-danger");
+                }
+
+                if (seconds === 0 && !submitted) {
+                    form.requestSubmit();
+                }
+            }
+
+            let interval = window.setInterval(updateTimer, 250);
+
+            form.addEventListener("submit", function () {
+                submitted = true;
+                window.clearInterval(interval);
+            });
+
+            updateTimer();
+        }
+    </script>
+}

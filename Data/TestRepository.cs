@@ -208,5 +208,44 @@ namespace Dantal.Data
                 }
             }
         }
+        public List<Test> GetPublishedTests()
+        {
+            List<Test> tests = new List<Test>();
+
+            using (SqlConnection connection = db.GetConnection())
+            {
+                connection.Open();
+
+                string query = @"SELECT Id, TeacherId, Title, Description,
+            TimeLimit, CreatedAt, IsPublished
+            FROM dbo.Tests
+            WHERE IsPublished = 1
+            ORDER BY CreatedAt DESC";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            Test test = new Test();
+
+                            test.Id = reader.GetInt32(0);
+                            test.TeacherId = reader.GetInt32(1);
+                            test.Title = reader.GetString(2);
+                            test.Description = reader.IsDBNull(3)
+                                ? null : reader.GetString(3);
+                            test.TimeLimit = reader.GetInt32(4);
+                            test.CreatedAt = reader.GetDateTime(5);
+                            test.IsPublished = reader.GetBoolean(6);
+
+                            tests.Add(test);
+                        }
+                    }
+                }
+            }
+
+            return tests;
+        }
     }
 }

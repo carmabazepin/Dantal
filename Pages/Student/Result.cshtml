@@ -1,0 +1,37 @@
+﻿@page
+@model Dantal.Pages.Student.ResultModel
+
+@{
+    ViewData["Title"] = "результат тестирования";
+}
+
+<h2>результат тестирования</h2>
+
+<hr />
+
+<div class="card">
+    <div class="card-body">
+        <h3>@Model.CurrentAttempt.TestTitle</h3>
+
+        <p>тест завершён</p>
+
+        @if (Model.CurrentAttempt.FinishedAt >= Model.CurrentAttempt.DeadlineAt)
+        {
+            <p class="text-danger">время прохождения истекло</p>
+        }
+
+        <h2>
+            @Model.CurrentAttempt.Score / @Model.CurrentAttempt.MaxScore
+        </h2>
+
+        <p>получено баллов</p>
+
+        <h4>@Model.Percentage%</h4>
+
+        <p>процент выполнения</p>
+
+        <a asp-page="/Student/Index" class="btn btn-primary">
+            вернуться в кабинет
+        </a>
+    </div>
+</div>

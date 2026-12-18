@@ -65,5 +65,32 @@ namespace Dantal.Data
                 }
             }
         }
+        public bool RegisterStudent(User user)
+        {
+            using (SqlConnection connection = db.GetConnection())
+            {
+                connection.Open();
+
+                string query = @"INSERT INTO dbo.Users
+            (Login, PasswordHash, FullName, Role)
+            VALUES (@login, @passwordHash, @fullName, 'student')";
+
+                using (SqlCommand command = new SqlCommand(query, connection))
+                {
+                    command.Parameters.Add("@login", SqlDbType.NVarChar, 50).Value = user.Login;
+                    command.Parameters.Add("@passwordHash", SqlDbType.NVarChar, 512).Value = user.PasswordHash;
+                    command.Parameters.Add("@fullName", SqlDbType.NVarChar, 100).Value = user.FullName;
+
+                    try
+                    {
+                        return command.ExecuteNonQuery() > 0;
+                    }
+                    catch (SqlException ex) when (ex.Number == 2601 || ex.Number == 2627)
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
     }
 }

@@ -8,5 +8,6 @@
         public string QuestionType { get; set; } = "";
         public int Points { get; set; }
         public string? CorrectAnswer { get; set; }
+        public List<QuestionOption> Options { get; set; } = new List<QuestionOption>();
     }
 }
