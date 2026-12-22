@@ -5,6 +5,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using System.Security.Claims;
+using ClosedXML.Excel;
+using System.IO;
 
 namespace Dantal.Pages.Teacher
 {
@@ -119,6 +121,86 @@ namespace Dantal.Pages.Teacher
         {
             return (double)(attempt.Score ?? 0)
                 / attempt.MaxScore * 100;
+        }
+        public IActionResult OnGetExport(int id, int? studentId)
+        {
+            IActionResult result = OnGet(id, studentId);
+
+            if (result is not PageResult)
+            {
+                return result;
+            }
+
+            using (var workbook = new XLWorkbook())
+            {
+                var sheet = workbook.Worksheets.Add("результаты");
+
+                sheet.Cell(1, 1).Value = "тест";
+                sheet.Cell(1, 2).Value = CurrentTest.Title;
+
+                sheet.Cell(2, 1).Value = "всего попыток";
+                sheet.Cell(2, 2).Value = Attempts.Count;
+
+                sheet.Cell(3, 1).Value = "студентов";
+                sheet.Cell(3, 2).Value = StudentCount;
+
+                sheet.Cell(4, 1).Value = "средний результат";
+                sheet.Cell(4, 2).Value = Average / 100;
+
+                sheet.Cell(5, 1).Value = "лучший результат";
+                sheet.Cell(5, 2).Value = BestResult / 100;
+
+                sheet.Range("B4:B5").Style.NumberFormat.Format = "0.0%";
+
+                sheet.Cell(7, 1).Value = "студент";
+                sheet.Cell(7, 2).Value = "дата прохождения";
+                sheet.Cell(7, 3).Value = "получено баллов";
+                sheet.Cell(7, 4).Value = "максимум баллов";
+                sheet.Cell(7, 5).Value = "результат";
+
+                int row = 8;
+
+                foreach (var attempt in Attempts)
+                {
+                    sheet.Cell(row, 1).Value = attempt.StudentName;
+
+                    sheet.Cell(row, 2).Value = DateTime.SpecifyKind(
+                        attempt.FinishedAt.GetValueOrDefault(),
+                        DateTimeKind.Utc).ToLocalTime();
+
+                    sheet.Cell(row, 2).Style.NumberFormat.Format =
+                        "dd.MM.yyyy HH:mm";
+
+                    sheet.Cell(row, 3).Value = attempt.Score ?? 0;
+                    sheet.Cell(row, 4).Value = attempt.MaxScore;
+
+                    sheet.Cell(row, 5).Value =
+                        GetPercentage(attempt) / 100;
+
+                    sheet.Cell(row, 5).Style.NumberFormat.Format = "0.0%";
+
+                    row++;
+                }
+
+                sheet.Range("A1:A5").Style.Font.Bold = true;
+
+                var header = sheet.Range("A7:E7");
+
+                header.Style.Font.Bold = true;
+                header.Style.Fill.BackgroundColor = XLColor.LightGray;
+
+                sheet.Columns().AdjustToContents();
+
+                using (var stream = new MemoryStream())
+                {
+                    workbook.SaveAs(stream);
+
+                    return File(
+                        stream.ToArray(),
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                        $"Dantal_{id}_results.xlsx");
+                }
+            }
         }
     }
 }

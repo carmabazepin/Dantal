@@ -1,10 +1,48 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "главная";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="landing">
+    <div class="landing-path">~/home</div>
+
+    <h1 class="landing-logo">
+        dantal<span>:0x47</span><span class="cursor" aria-hidden="true">_</span>
+    </h1>
+
+    <h2>платформа онлайн-тестирования</h2>
+
+    <p class="landing-description">
+        создание тестов и проверка знаний
+    </p>
+
+    <div class="landing-actions">
+        <a asp-page="/Login" class="btn btn-primary">войти</a>
+        <a asp-page="/Register" class="btn btn-outline-secondary">регистрация</a>
+    </div>
+
+    <div class="row g-3 landing-features">
+        <div class="col-md-6">
+            <div class="landing-panel">
+                <span class="landing-path">/teacher</span>
+                <h3>преподаватель</h3>
+                <hr />
+                <p>создание тестов</p>
+                <p>анализ результатов</p>
+                <p>экспорт отчётов</p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="landing-panel">
+                <span class="landing-path">/student</span>
+                <h3>студент</h3>
+                <hr />
+                <p>прохождение тестов</p>
+                <p>история попыток</p>
+                <p>личные результаты</p>
+            </div>
+        </div>
+    </div>
 </div>

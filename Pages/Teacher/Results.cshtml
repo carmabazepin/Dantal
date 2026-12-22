@@ -21,6 +21,12 @@
     назад
 </a>
 
+<a asp-page-handler="Export"
+   asp-route-id="@Model.CurrentTest.Id"
+   asp-route-studentId="@Model.StudentId"
+   class="btn btn-success">
+    экспорт в excel
+</a>
 <hr />
 
 <form method="get" class="mb-4">

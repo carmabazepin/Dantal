@@ -17,7 +17,7 @@ namespace Dantal.Pages
                 return RedirectToPage("/Student/Index");
             }
 
-            return RedirectToPage("/Login");
+            return Page();
         }
     }
 }

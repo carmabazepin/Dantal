@@ -1,71 +1,108 @@
-﻿<!DOCTYPE html>
-<html lang="en">
+﻿@{
+    var currentPage = ViewContext.RouteData.Values["page"]?.ToString();
+
+    bool isHome = currentPage == "/Index";
+    bool isAuthPage = currentPage == "/Login" || currentPage == "/Register";
+}
+
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewData["Title"] - Dantal</title>
+    <link rel="icon" href="data:," />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Dantal.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="@(isHome ? "home-page" : isAuthPage ? "auth-page" : "")">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container">
-                <a class="navbar-brand" asp-area="" asp-page="/Index">Dantal</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Index">личный кабинет</a>
-                            </li>
+        <nav class="navbar navbar-expand-sm navbar-dark dantal-navbar">
+            <div class="container dantal-container">
+                <a class="dantal-brand" asp-page="/Index">
+                    dantal<span>:0x47</span>
+                </a>
 
-                            <li class="nav-item ms-auto">
-                                <span class="nav-link text-dark">@User.Identity.Name</span>
-                            </li>
+                @if (!isHome || User.Identity?.IsAuthenticated == true)
+                {
+                    <button class="navbar-toggler" type="button"
+                            data-bs-toggle="collapse" data-bs-target="#dantalNav"
+                            aria-controls="dantalNav" aria-expanded="false"
+                            aria-label="открыть навигацию">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
 
-                            <li class="nav-item">
-                                <form method="post" asp-page="/Logout">
-                                    <button type="submit" class="btn btn-outline-danger">
-                                        выйти
-                                    </button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Login">
-                                    войти
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-page="/Register">
-                                    регистрация
-                                </a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+                    <div class="navbar-collapse collapse" id="dantalNav">
+                        <ul class="navbar-nav ms-auto align-items-sm-center gap-sm-3">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Index">личный кабинет</a>
+                                </li>
+                                <li class="nav-item">
+                                    <span class="nav-link">@User.Identity.Name</span>
+                                </li>
+                                <li class="nav-item">
+                                    <form method="post" asp-page="/Logout">
+                                        <button type="submit" class="btn btn-outline-danger">
+                                            выйти
+                                        </button>
+                                    </form>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Login">войти</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-page="/Register">регистрация</a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                }
             </div>
         </nav>
     </header>
-    <div class="container">
+
+    <div class="container dantal-container dantal-content">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - Dantal
+    <footer class="dantal-footer">
+        <div class="container dantal-container dantal-footer-inner">
+            <span>&copy; 2026 Dantal</span>
+
+            <div class="dantal-secrets">
+                <details name="dantal-lore">
+                    <summary>[71]</summary>
+                    <div class="secret-content">
+                        <h5>71 / dantalion</h5>
+                        <p>
+                            название вдохновлено Данталионом —
+                            71-м духом Ars Goetia, связанным
+                            с познанием, искусствами и науками.
+                        </p>
+                    </div>
+                </details>
+
+                <details name="dantal-lore">
+                    <summary>[0x47]</summary>
+                    <div class="secret-content">
+                        <h5>0x47 / goetia</h5>
+                        <p>
+                            число 71 в шестнадцатеричной системе
+                            записывается как 0x47. В таблице ASCII
+                            этот код соответствует букве G.
+                        </p>
+                    </div>
+                </details>
+            </div>
         </div>
     </footer>
 
